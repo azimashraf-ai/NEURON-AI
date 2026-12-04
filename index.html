@@ -36,23 +36,24 @@ textarea{border:0;outline:0;resize:none;flex:1;min-height:28px;max-height:150px;
 </head>
 <body>
 <div class="app">
-<aside class="sidebar">  <div style="text-align:center;padding:15px 5px;font-weight:800;">
-  <div style="font-size:20px;">CREATED BY</div>
-  <div style="font-size:26px;color:#5279c7;">AZIM ASHRAF</div>
-</div>
+<aside class="sidebar">
+  <div style="text-align:center;padding:15px 5px;font-weight:800;">
+    <div style="font-size:20px;">CREATED BY</div>
+    <div style="font-size:26px;color:#5279c7;">AZIM ASHRAF</div>
+  </div>
   <div class="brand"><div class="mark">✳</div> NEURON AI</div>
   <button class="newchat" id="newChat">＋ &nbsp; New chat</button>
   <div class="side-label">RECENT CHATS</div>
   <div class="history" id="history"><div class="history-item">Your conversations will appear here</div></div>
   <div class="sidebar-bottom" style="text-align:center;padding:20px 8px;font-size:17px;font-weight:800">
-  CREATED BY
-  <b style="display:block;font-size:25px;color:#5279c7">AZIM ASHRAF</b>
-  <span style="font-size:11px">FOUNDER OF NEURON AI</span>
+    CREATED BY
+    <b style="display:block;font-size:25px;color:#5279c7">AZIM ASHRAF</b>
+    <span style="font-size:11px">FOUNDER OF NEURON AI</span>
   </div>
 </aside>
 <main class="main">
   <header class="topbar">
-    <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" id="mobileNew" aria-label="New chat">☰</button><div class="model">NEURON AI <small>· Preview</small></div></div>
+    <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" id="mobileNew" aria-label="New chat">☰</button><div class="model">NEURON AI <small>· AI Assistant</small></div></div>
     <div class="profile">✳ &nbsp; AI Assistant</div>
   </header>
   <section class="content">
@@ -73,29 +74,62 @@ textarea{border:0;outline:0;resize:none;flex:1;min-height:28px;max-height:150px;
         <textarea id="prompt" rows="1" placeholder="Message NEURON AI..." aria-label="Message NEURON AI"></textarea>
         <button class="send" id="send" aria-label="Send message" disabled>↑</button>
       </div>
-      <div class="disclaimer">NEURON AI is a preview. Connect an AI provider to enable real AI answers.</div>
+      <div class="disclaimer">NEURON AI powered by Gemini API.</div>
     </div>
   </section>
 </main>
 </div>
 <script>
+const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+
 const promptBox=document.getElementById('prompt'), sendBtn=document.getElementById('send');
 const messages=document.getElementById('messages'), welcome=document.getElementById('welcome');
 const history=document.getElementById('history');
 let chatTitles=[];
+
 function addMessage(text,who){
- const row=document.createElement('div');row.className='message '+who;
- const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=who==='user'?'A':'✳';
- const body=document.createElement('div');body.className='message-body';body.textContent=text;
- row.append(avatar,body);messages.appendChild(row);messages.scrollTop=messages.scrollHeight;
+  const row=document.createElement('div');row.className='message '+who;
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=who==='user'?'A':'✳';
+  const body=document.createElement('div');body.className='message-body';body.textContent=text;
+  row.append(avatar,body);messages.appendChild(row);messages.scrollTop=messages.scrollHeight;
 }
-function submitMessage(text){
- text=(text||promptBox.value).trim();if(!text)return;
- welcome.style.display='none';addMessage(text,'user');promptBox.value='';resize();sendBtn.disabled=true;
- if(!chatTitles.includes(text)){chatTitles.unshift(text);renderHistory();}
- // Preview response only: no external AI service is connected yet.
- setTimeout(()=>addMessage("Thanks for trying NEURON AI! This is the website preview, so real AI responses are not connected yet. The next step is to connect a secure AI API through a backend.",'bot'),350);
+
+async function getAIReply(userText){
+  if(!GEMINI_API_KEY || GEMINI_API_KEY === "AQ.Ab8RN6LflVtBHzUzqmeyYikixYh6Mq_gnM-ghtCMviDMxLJS8A"
+    return "Please replace YOUR_GEMINI_API_KEY in index.html with your real Gemini API key.";
+  }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: userText }] }]
+    })
+  });
+  const data = await res.json();
+  if(!res.ok){
+    throw new Error(data?.error?.message || "API request failed");
+  }
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
 }
+
+async function submitMessage(text){
+  text=(text||promptBox.value).trim();if(!text)return;
+  welcome.style.display='none';addMessage(text,'user');promptBox.value='';resize();sendBtn.disabled=true;
+  if(!chatTitles.includes(text)){chatTitles.unshift(text);renderHistory();}
+
+  addMessage("Thinking...",'bot');
+  const thinkingEl = messages.lastElementChild?.querySelector('.message-body');
+
+  try {
+    const reply = await getAIReply(text);
+    if(thinkingEl) thinkingEl.textContent = reply;
+  } catch (err) {
+    if(thinkingEl) thinkingEl.textContent = "Error: " + err.message;
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
 function renderHistory(){history.innerHTML='';chatTitles.slice(0,8).forEach(t=>{const el=document.createElement('div');el.className='history-item';el.textContent=t;el.title=t;el.onclick=()=>{messages.innerHTML='';welcome.style.display='block';};history.appendChild(el);});}
 function resize(){promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,150)+'px';}
 promptBox.addEventListener('input',()=>{sendBtn.disabled=!promptBox.value.trim();resize();});
