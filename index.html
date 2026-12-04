@@ -45,15 +45,12 @@ button,textarea{font:inherit}
   margin:5px 0 28px;
 }
 .logo{
-  width:46px;height:46px;
-  display:grid;place-items:center;
-  border-radius:15px;
-  background:linear-gradient(135deg,#987cf0,#6442c8);
-  color:white;
-  font-size:25px;
-  font-weight:900;
-  box-shadow:0 5px 20px #7655dc35;
-  animation:pulse 3s infinite;
+  <img
+  src="https://upload.wikimedia.org/wikipedia/commons/b/b0/Claude_AI_symbol.svg"
+  alt="Claude Logo"
+  class="neuron-logo"
+  style="width:48px;height:48px;object-fit:contain;filter:hue-rotate(90deg) saturate(1.5);"
+>
 }
 @keyframes pulse{
   0%,100%{box-shadow:0 5px 15px #7655dc25}
@@ -575,19 +572,4 @@ promptBox.addEventListener("input",()=>{
 
 </body>
 </html>
-<div class="neuron-logo">
-  <svg viewBox="0 0 100 100" width="48" height="48"
-       xmlns="http://www.w3.org/2000/svg">
-    <g fill="none" stroke="#D97745"
-       stroke-width="7" stroke-linecap="round">
-      <path d="M50 12 C38 25 38 38 50 50"/>
-      <path d="M50 12 C62 25 62 38 50 50"/>
-      <path d="M88 50 C75 38 62 38 50 50"/>
-      <path d="M88 50 C75 62 62 62 50 50"/>
-      <path d="M50 88 C62 75 62 62 50 50"/>
-      <path d="M50 88 C38 75 38 62 50 50"/>
-      <path d="M12 50 C25 62 38 62 50 50"/>
-      <path d="M12 50 C25 38 38 38 50 50"/>
-    </g>
-  </svg>
-</div>
+<div clas
