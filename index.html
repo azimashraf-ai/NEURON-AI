@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+u<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -80,7 +80,21 @@ textarea{border:0;outline:0;resize:none;flex:1;min-height:28px;max-height:150px;
 </main>
 </div>
 <script>
-  const GEMINI_API_KEY = 
+  const GEMINI_API_KEY = "curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent" \
+  -H 'Content-Type: application/json' \
+  -H 'X-goog-api-key: AQ.Ab8RN6Jv4fzPuCHVEuq5SynkaSI2pNttzc6hUBsFAhk_sx4NVg' \
+  -X POST \
+  -d '{
+    "contents": [
+      {
+        "parts": [
+          {
+            "text": "Explain how AI works in a few words"
+          }
+        ]
+      }
+    ]
+  }'
 
 const promptBox = document.getElementById("prompt");
 const sendBtn = document.getElementById("send");
