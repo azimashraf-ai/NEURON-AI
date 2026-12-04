@@ -80,25 +80,31 @@ textarea{border:0;outline:0;resize:none;flex:1;min-height:28px;max-height:150px;
 </main>
 </div>
 <script>
-const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+const GEMINI_API_KEY = "AQ.Ab8RN6LflVtBHzUzqmeyYikixYh6Mq_gnM-ghtCMviDMxLJS8A";
 
-const promptBox=document.getElementById('prompt'), sendBtn=document.getElementById('send');
-const messages=document.getElementById('messages'), welcome=document.getElementById('welcome');
-const history=document.getElementById('history');
-let chatTitles=[];
+const promptBox = document.getElementById("prompt");
+const sendBtn = document.getElementById("send");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const history = document.getElementById("history");
+let chatTitles = [];
 
-function addMessage(text,who){
-  const row=document.createElement('div');row.className='message '+who;
-  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=who==='user'?'A':'✳';
-  const body=document.createElement('div');body.className='message-body';body.textContent=text;
-  row.append(avatar,body);messages.appendChild(row);messages.scrollTop=messages.scrollHeight;
+function addMessage(text, who) {
+  const row = document.createElement("div");
+  row.className = "message " + who;
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = who === "user" ? "A" : "✳";
+  const body = document.createElement("div");
+  body.className = "message-body";
+  body.textContent = text;
+  row.append(avatar, body);
+  messages.appendChild(row);
+  messages.scrollTop = messages.scrollHeight;
 }
 
-async function getAIReply(userText){
-  if(!GEMINI_API_KEY || GEMINI_API_KEY === "AQ.Ab8RN6LflVtBHzUzqmeyYikixYh6Mq_gnM-ghtCMviDMxLJS8A"
-    return "Please replace YOUR_GEMINI_API_KEY in index.html with your real Gemini API key.";
-  }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+async function getAIReply(userText) {
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(GEMINI_API_KEY);
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -107,38 +113,88 @@ async function getAIReply(userText){
     })
   });
   const data = await res.json();
-  if(!res.ok){
-    throw new Error(data?.error?.message || "API request failed");
+  if (!res.ok) {
+    throw new Error((data && data.error && data.error.message) || "API request failed");
   }
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+  return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "No response received.";
 }
 
-async function submitMessage(text){
-  text=(text||promptBox.value).trim();if(!text)return;
-  welcome.style.display='none';addMessage(text,'user');promptBox.value='';resize();sendBtn.disabled=true;
-  if(!chatTitles.includes(text)){chatTitles.unshift(text);renderHistory();}
+async function submitMessage(text) {
+  text = (text || promptBox.value).trim();
+  if (!text) return;
+  welcome.style.display = "none";
+  addMessage(text, "user");
+  promptBox.value = "";
+  resize();
+  sendBtn.disabled = true;
+  if (!chatTitles.includes(text)) {
+    chatTitles.unshift(text);
+    renderHistory();
+  }
 
-  addMessage("Thinking...",'bot');
-  const thinkingEl = messages.lastElementChild?.querySelector('.message-body');
+  addMessage("Thinking...", "bot");
+  const thinkingEl = messages.lastElementChild ? messages.lastElementChild.querySelector(".message-body") : null;
 
   try {
     const reply = await getAIReply(text);
-    if(thinkingEl) thinkingEl.textContent = reply;
+    if (thinkingEl) thinkingEl.textContent = reply;
   } catch (err) {
-    if(thinkingEl) thinkingEl.textContent = "Error: " + err.message;
+    if (thinkingEl) thinkingEl.textContent = "Error: " + err.message;
   }
   messages.scrollTop = messages.scrollHeight;
 }
 
-function renderHistory(){history.innerHTML='';chatTitles.slice(0,8).forEach(t=>{const el=document.createElement('div');el.className='history-item';el.textContent=t;el.title=t;el.onclick=()=>{messages.innerHTML='';welcome.style.display='block';};history.appendChild(el);});}
-function resize(){promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,150)+'px';}
-promptBox.addEventListener('input',()=>{sendBtn.disabled=!promptBox.value.trim();resize();});
-promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitMessage();}});
-sendBtn.addEventListener('click',()=>submitMessage());
-document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>submitMessage(b.dataset.prompt)));
-function newChat(){messages.innerHTML='';welcome.style.display='block';promptBox.value='';sendBtn.disabled=true;}
-document.getElementById('newChat').addEventListener('click',newChat);
-document.getElementById('mobileNew').addEventListener('click',newChat);
+function renderHistory() {
+  history.innerHTML = "";
+  chatTitles.slice(0, 8).forEach(function(t) {
+    const el = document.createElement("div");
+    el.className = "history-item";
+    el.textContent = t;
+    el.title = t;
+    el.onclick = function() {
+      messages.innerHTML = "";
+      welcome.style.display = "block";
+    };
+    history.appendChild(el);
+  });
+}
+
+function resize() {
+  promptBox.style.height = "auto";
+  promptBox.style.height = Math.min(promptBox.scrollHeight, 150) + "px";
+}
+
+promptBox.addEventListener("input", function() {
+  sendBtn.disabled = !promptBox.value.trim();
+  resize();
+});
+
+promptBox.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    submitMessage();
+  }
+});
+
+sendBtn.addEventListener("click", function() {
+  submitMessage();
+});
+
+document.querySelectorAll("[data-prompt]").forEach(function(b) {
+  b.addEventListener("click", function() {
+    submitMessage(b.dataset.prompt);
+  });
+});
+
+function newChat() {
+  messages.innerHTML = "";
+  welcome.style.display = "block";
+  promptBox.value = "";
+  sendBtn.disabled = true;
+}
+
+document.getElementById("newChat").addEventListener("click", newChat);
+document.getElementById("mobileNew").addEventListener("click", newChat);
 </script>
 </body>
 </html>
